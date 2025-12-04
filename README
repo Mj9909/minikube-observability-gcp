@@ -1,0 +1,43 @@
+# GCP GCE + Minikube + Full Observability (Prometheus + Cloud Logging)
+
+This project provisions a **fully automated** single-node Kubernetes cluster using **Minikube on a free-tier e2-micro** VM with:
+
+- Prometheus + Grafana (kube-prometheus-stack)
+- Cloud Logging via Fluent Bit (host-level daemon)
+- Sample app exposing metrics
+- Publicly accessible Prometheus, Grafana, and app
+
+## Architecture Diagram (ASCII)
+Internet
+│
+└─→ VPC (auto-mode subnet)
+│
+└─→ e2-micro GCE VM (Debian 12)
+├─ Docker
+├─ Minikube (Docker driver)
+├─ kube-prometheus-stack (Prometheus + Grafana)
+├─ Fluent Bit → Cloud Logging (_Default bucket)
+└─ hello-kubernetes app → scraped by Prometheus
+
+## Prerequisites
+- GCP project with billing enabled (free-tier covers e2-micro).
+- `gcloud auth application-default login` (for Terraform auth).
+- Replace `your-project-id` in `variables.tf` or use `-var="project_id=your-project"`.
+
+## How to Use
+
+```bash
+git clone https://github.com/yourname/minikube-observability-gcp.git
+cd minikube-observability-gcp
+terraform init
+terraform apply -auto-approve
+
+
+gce_external_ip = "34.123.45.67"
+prometheus_url = "http://34.123.45.67:30000"
+grafana_url     = "http://34.123.45.67:30001"
+sample_app_url  = "http://34.123.45.67:30080"
+ssh_command     = "ssh -i gce_key.pem ec2-user@34.123.45.67"
+
+terraform destroy -auto-approve
+rm gce_key.pem
